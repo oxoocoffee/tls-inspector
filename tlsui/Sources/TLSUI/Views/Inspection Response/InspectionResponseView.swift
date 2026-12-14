@@ -87,6 +87,9 @@ public struct InspectionResponseView: View {
                 }
             }
             .modify {
+                #if os(macOS)
+                $0.listStyle(.inset)
+                #else
                 if ProcessInfo.processInfo.isiOSAppOnMac {
                     // Apple applies some bizarre appearance changes to sidebars when an iPad app
                     // is running on macOS. Try to fix them here.
@@ -94,6 +97,7 @@ public struct InspectionResponseView: View {
                 } else {
                     $0.listStyle(.insetGrouped)
                 }
+                #endif
             }
         } content: {
             Navigation {

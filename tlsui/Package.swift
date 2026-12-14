@@ -20,7 +20,7 @@ import PackageDescription
 
 let package = Package(
     name: "TLSUI",
-    platforms: [.iOS(.v15)],
+    platforms: [.iOS(.v15), .macOS("26.0")],
     products: [
         .library(
             name: "TLSUI",

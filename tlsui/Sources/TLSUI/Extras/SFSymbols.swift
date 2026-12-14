@@ -15,11 +15,10 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import SwiftUI
-import UIKit
 
 public final class SFSymbols {
     public static var appleTerminal: Image {
-        if #available(iOS 17, *) {
+        if #available(iOS 17, macOS 14, *) {
             return Image(systemName: "apple.terminal")
         } else {
             return Image(systemName: "terminal")

@@ -28,6 +28,7 @@ public struct ExportFileView<Label: View>: View {
     }
 
     public var body: some View {
+        #if os(iOS)
         Group {
             if #available(iOS 16.0, *) {
                 ShareLink(item: fileUrl) {
@@ -44,9 +45,15 @@ public struct ExportFileView<Label: View>: View {
         .sheet(isPresented: $showShareSheet) {
             ExportSheet(activityItems: [fileUrl])
         }
+        #else
+        ShareLink(item: fileUrl) {
+            self.label
+        }
+        #endif
     }
 }
 
+#if os(iOS)
 // Apple added ShareLink in iOS 16, so we need to break out to add support for iOS 15 by falling back
 // to using a share sheet
 internal struct ExportSheet: UIViewControllerRepresentable {
@@ -62,3 +69,18 @@ internal struct ExportSheet: UIViewControllerRepresentable {
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
+#else
+// macOS has no UIActivityViewController; offer the system share menu through ShareLink.
+internal struct ExportSheet: View {
+    let activityItems: [URL]
+
+    var body: some View {
+        VStack {
+            ForEach(activityItems, id: \.self) { url in
+                ShareLink(item: url)
+            }
+        }
+        .padding()
+    }
+}
+#endif
