@@ -13,14 +13,17 @@ cd "$(dirname "$0")"
 
 CONFIG=Release
 CERT_LOCAL=0
+MAKE_DMG=0
 IDENTITY_ARG=""
 
 usage() {
     cat <<USAGE
-Usage: $0 [--cert-local] [--identity NAME] [--debug] [-h]
+Usage: $0 [--cert-local] [--identity NAME] [--debug] [--dmg] [--clean] [-h]
   --cert-local     require a locally installed signing identity
   --identity NAME  use the installed identity matching NAME
   --debug          build the Debug configuration (default: Release)
+  --clean          remove build artifacts (build/, SwiftPM .build dirs, DerivedData) and exit
+  --dmg            also package the app into build/TLS-Inspector-<version>.dmg
 USAGE
 }
 
@@ -29,6 +32,11 @@ while [ $# -gt 0 ]; do
         --cert-local) CERT_LOCAL=1 ;;
         --identity)   IDENTITY_ARG="${2:?--identity needs a value}"; shift ;;
         --debug)      CONFIG=Debug ;;
+        --dmg)        MAKE_DMG=1 ;;
+        --clean)
+            rm -rf build tlskit/.build tlsui/.build "$HOME"/Library/Developer/Xcode/DerivedData/tls-inspector-*
+            find . -name .DS_Store -not -path './.git/*' -delete
+            echo "Cleaned build artifacts."; exit 0 ;;
         -h|--help)    usage; exit 0 ;;
         *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
     esac
@@ -89,3 +97,33 @@ cp -R "$APP" "$OUT/TLS Inspector.app"
 codesign --verify --deep --strict "$OUT/TLS Inspector.app"
 echo "Built: $PWD/$OUT/TLS Inspector.app"
 codesign -dv "$OUT/TLS Inspector.app" 2>&1 | grep -E 'Identifier|Authority|TeamIdentifier' || true
+
+if [ "$MAKE_DMG" -eq 1 ]; then
+    VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$OUT/TLS Inspector.app/Contents/Info.plist")
+    DMG="$OUT/TLS-Inspector-$VERSION.dmg"
+    STAGE=$(mktemp -d)
+    trap 'rm -rf "$STAGE"' EXIT
+    cp -R "$OUT/TLS Inspector.app" "$STAGE/"
+    ln -s /Applications "$STAGE/Applications"
+    ICON=$(find "$OUT/TLS Inspector.app/Contents/Resources" -maxdepth 1 -name '*.icns' -print -quit)
+    [ -n "$ICON" ] && cp "$ICON" "$STAGE/.VolumeIcon.icns"
+    rm -f "$DMG" "$OUT/rw.dmg"
+    hdiutil create -quiet -volname "TLS Inspector" -srcfolder "$STAGE" -format UDRW -ov "$OUT/rw.dmg"
+    if [ -n "$ICON" ]; then
+        RW=$(mktemp -d)
+        hdiutil attach -quiet -nobrowse -mountpoint "$RW" "$OUT/rw.dmg"
+        SetFile -a C "$RW"
+        hdiutil detach -quiet "$RW"
+    fi
+    hdiutil convert -quiet "$OUT/rw.dmg" -format UDZO -o "$DMG"
+    rm -f "$OUT/rw.dmg"
+    # File icon in Finder (extended attribute: local to this Mac, lost when the file is copied elsewhere).
+    [ -n "$ICON" ] && ICON_PATH="$PWD/$ICON" DMG_PATH="$PWD/$DMG" osascript -l JavaScript -e 'ObjC.import("AppKit"); var e=$.NSProcessInfo.processInfo.environment; $.NSWorkspace.sharedWorkspace.setIconForFileOptions($.NSImage.alloc.initWithContentsOfFile(e.objectForKey("ICON_PATH")), e.objectForKey("DMG_PATH"), 0)' >/dev/null 2>&1 || true
+    hdiutil verify -quiet "$DMG"
+    MNT=$(mktemp -d)
+    hdiutil attach -quiet -readonly -nobrowse -mountpoint "$MNT" "$DMG"
+    codesign --verify --deep --strict "$MNT/TLS Inspector.app" && echo "DMG app signature OK"
+    [ -f "$MNT/.VolumeIcon.icns" ] && GetFileInfo -a "$MNT" | grep -q C && echo "DMG volume icon OK"
+    hdiutil detach -quiet "$MNT"
+    echo "Built: $PWD/$DMG"
+fi
