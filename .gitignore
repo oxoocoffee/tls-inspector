@@ -55,3 +55,4 @@ fastlane/screenshots
 defines.pch
 *.xcworkspacedata
 /tls-inspector.xcodeproj/project.xcworkspace
+build-mac.local.env
