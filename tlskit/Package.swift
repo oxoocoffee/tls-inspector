@@ -21,7 +21,8 @@ import PackageDescription
 let package = Package(
     name: "TLSKit",
     platforms: [
-        .iOS(.v15)
+        .iOS(.v15),
+        .macOS("26.0")
     ],
     products: [
         .library(
@@ -40,6 +41,18 @@ let package = Package(
                 .product(name: "OpenSSL", package: "tlskit-external-dependencies"),
                 .product(name: "Curl", package: "tlskit-external-dependencies"),
                 .product(name: "DNSKit", package: "dnskit"),
+            ],
+            exclude: [
+                "External/Anchors/apple_ca_bundle.pem.mldsa.sig",
+                "External/Anchors/bundle_metadata.json.mldsa.sig",
+                "External/Anchors/bundle_version.txt",
+                "External/Anchors/google_ca_bundle.pem.mldsa.sig",
+                "External/Anchors/microsoft_ca_bundle.pem.mldsa.sig",
+                "External/Anchors/mldsa_signing_key.pem",
+                "External/Anchors/mozilla_ca_bundle.pem.mldsa.sig",
+                "External/Anchors/tlsinspector_ca_bundle.pem.mldsa.sig",
+                "External/CT-Logs/ct_log_list_pubkey.pem",
+                "External/CT-Logs/ct_log_version.txt",
             ],
             resources: [
                 .copy("External/Anchors/apple_ca_bundle.pem"),
