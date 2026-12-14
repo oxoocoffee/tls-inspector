@@ -64,7 +64,8 @@ let package = Package(
                 .copy("External/CT-Logs/ct_log_list.min.json"),
             ],
             linkerSettings: [
-                .linkedLibrary("z")
+                .linkedLibrary("z"),
+                .linkedFramework("SystemConfiguration", .when(platforms: [.macOS]))
             ]
         ),
         .testTarget(
@@ -78,7 +79,8 @@ let package = Package(
                 "TestServer/"
             ],
             linkerSettings: [
-                .linkedLibrary("z")
+                .linkedLibrary("z"),
+                .linkedFramework("SystemConfiguration", .when(platforms: [.macOS]))
             ]
         )
     ]
