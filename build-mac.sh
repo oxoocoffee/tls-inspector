@@ -66,6 +66,9 @@ else
     echo "No local identity found; using the project's signing settings."
 fi
 
+export PATH="$PATH:/opt/homebrew/bin"
+command -v swiftlint >/dev/null || { echo "SwiftLint not installed: brew install swiftlint" >&2; exit 1; }
+
 SCHEME="TLS Inspector (Release)"
 [ "$CONFIG" = Debug ] && SCHEME="TLS Inspector"
 OUT=build

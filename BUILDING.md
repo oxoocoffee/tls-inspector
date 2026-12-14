@@ -6,6 +6,8 @@ This document will describe the process for building TLS Inspector.
 
 - The latest release of Xcode
 - An Apple Developer Membership (only required for distribution or installing on physical devices)
+- [SwiftLint](https://github.com/realm/SwiftLint) (`brew install swiftlint`). It runs on every build and a missing install fails the build.
+  To apply automatic fixes, run `swiftlint --fix` yourself and review the diff.
 
 > [!NOTE]
 > While it may be _possible_ to build the project on a virtual machine or "hackintosh", it is untested
@@ -39,6 +41,17 @@ cd tlskit/Scripts
 ## Curl & OpenSSL
 
 The first time you open the TLS Inspector project, Xcode will download the required libraries from our [dedicated repo](https://github.com/tls-inspector/tlskit-external-dependencies). Refer to that repo for build instructions.
+
+# Building from the command line
+
+iOS (simulator, no signing):
+
+```bash
+xcodebuild build -project tls-inspector.xcodeproj -scheme "TLS Inspector" \
+    -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+```
+
+Xcode may print an `IDESchemeActionsInvocationRecord ... missing operatingSystemVersion` line with the generic destination; it is harmless.
 
 # Configuring the Project
 
