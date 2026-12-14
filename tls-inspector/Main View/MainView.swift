@@ -37,6 +37,9 @@ struct MainView: View {
     @State var showProxyWarning = false
     @State var showAdvancedInspectionOptions = false
     @State var isNewerVersionAvailable = false
+#if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+#endif
 
     var body: some View {
         Navigation {
@@ -111,15 +114,21 @@ struct MainView: View {
             }
             .navigationTitle("TLS Inspector")
             .sheet(isPresented: $showAboutView, content: {
+#if os(macOS)
+                AboutView().frame(width: 520, height: 640)
+#else
                 AboutView()
+#endif
             })
-            .fullScreenCover(item: $inspectionResponse) { response in
+            .fullScreenCoverOrSheet(item: $inspectionResponse) { response in
                 TLSUI.InspectionResponseView(response: response)
             }
+#if os(iOS)
             .fullScreenCover(isPresented: $showOptionsView, content: {
                 OptionsView(presented: $showOptionsView)
             })
-            .fullScreenCover(isPresented: $showProxyWarning, content: {
+#endif
+            .fullScreenCoverOrSheet(isPresented: $showProxyWarning, content: {
                 ProxyNoticeView()
             })
             .alert(Localize.error(), isPresented: $showInspectionError, actions: {
@@ -138,7 +147,11 @@ struct MainView: View {
                             Label(Localize.about(), systemImage: "info")
                         }
                         Button {
+#if os(macOS)
+                            openWindow(id: "options")
+#else
                             self.showOptionsView = true
+#endif
                         } label: {
                             Label(Localize.options(), systemImage: "gearshape.fill")
                         }
@@ -199,7 +212,11 @@ struct MainView: View {
         let session = InspectionSession(engineType: cryptoEngine)
         do {
             let result = try await session.execute(request)
+#if os(macOS)
+            openWindow(id: "result", value: InspectionResultStore.shared.add(result))
+#else
             self.inspectionResponse = result
+#endif
             self.inspectionError = nil
             self.isLoading = false
             InspectionHistoryManager.shared.add(request)

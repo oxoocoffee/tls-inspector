@@ -55,10 +55,10 @@ struct AppLanguageView: View {
             }
         }
         .navigationTitle(Localize.applanguage())
-        .onChange(of: userOptions.useSystemLanguage) { _ in
+        .onValueChange(of: userOptions.useSystemLanguage) {
             showRestartAlert = true
         }
-        .onChange(of: userOptions.languageOverride) { _ in
+        .onValueChange(of: userOptions.languageOverride) {
             showRestartAlert = true
         }
         .alert(Localize.applanguage(), isPresented: $showRestartAlert) {

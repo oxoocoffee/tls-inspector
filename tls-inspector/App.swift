@@ -16,14 +16,53 @@
 
 import SwiftUI
 import TLSUI
+import Localization
 
 @main
 struct TLSInspectorApp: App {
+#if os(iOS)
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+#else
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+#endif
 
     var body: some Scene {
         WindowGroup {
             MainView()
         }
+#if os(macOS)
+        WindowGroup("Certificate", id: "result", for: UUID.self) { $id in
+            InspectionResultWindow(id: id)
+        }
+        .defaultSize(width: 900, height: 700)
+        .restorationBehavior(.disabled)
+
+        // Not a `Settings` scene: SwiftUI keeps those fixed-size. ⌘, is re-pointed here by `OptionsCommands`.
+        Window(Localize.options(), id: "options") {
+            OptionsView()
+                .frame(minWidth: 520, minHeight: 480)
+        }
+        .defaultSize(width: 640, height: 700)
+        .restorationBehavior(.disabled)
+        .commands {
+            OptionsCommands()
+        }
+#endif
     }
 }
+
+#if os(macOS)
+/// Replaces the standard Settings menu item (⌘,) so it opens the Options window.
+struct OptionsCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(replacing: .appSettings) {
+            Button(Localize.options() + "…") {
+                openWindow(id: "options")
+            }
+            .keyboardShortcut(",", modifiers: .command)
+        }
+    }
+}
+#endif

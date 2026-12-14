@@ -38,9 +38,7 @@ struct DomainInput: View {
         .onSubmit {
             onSubmit()
         }
-        .keyboardType(.URL)
-        .autocorrectionDisabled()
-        .textInputAutocapitalization(.never)
+        .textInputTraits(.url)
         .disabled(isLoading.wrappedValue)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.leading, 20)

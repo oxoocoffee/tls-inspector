@@ -37,9 +37,7 @@ public struct AdvancedOptionsView: View {
                     VStack(alignment: .leading) {
                         Text(Localize.allowedciphers()).bold()
                         TextField(Localize.allowedciphers(), text: $userOptions.preferredCiphers)
-                            .keyboardType(.asciiCapable)
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
+                            .textInputTraits(.ascii)
                             .font(Font.custom("Menlo", size: 16, relativeTo: .body))
                     }
                 }
@@ -57,9 +55,7 @@ public struct AdvancedOptionsView: View {
                 HStack {
                     Text(Localize.timeout())
                     TextField(Localize.timeout(), value: $userOptions.inspectTimeout, format: .number)
-                        .keyboardType(.numberPad)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
+                        .textInputTraits(.number)
                         .multilineTextAlignment(.trailing)
                     Text(Localize.seconds()).opacity(0.5)
                 }
@@ -123,7 +119,7 @@ public struct AdvancedOptionsView: View {
                 showNag = true
             }
         }
-        .fullScreenCover(isPresented: $showRootCaCertificateView) {
+        .fullScreenCoverOrSheet(isPresented: $showRootCaCertificateView) {
             RootCACertificatesView(isPresented: $showRootCaCertificateView)
         }
     }

@@ -58,7 +58,7 @@ if [ -n "$IDENTITY" ]; then
     fi
     [ -n "$TEAM" ] || { echo "Could not determine team ID for '$IDENTITY'; set DEVELOPMENT_TEAM." >&2; exit 1; }
     echo "Signing with local identity: $IDENTITY (team $TEAM)"
-    SIGN_ARGS=(CODE_SIGN_STYLE=Automatic "CODE_SIGN_IDENTITY=${IDENTITY%%:*}" "DEVELOPMENT_TEAM=$TEAM" -allowProvisioningUpdates)
+    SIGN_ARGS=(CODE_SIGN_STYLE=Automatic "PROVISIONING_PROFILE_SPECIFIER=" "CODE_SIGN_IDENTITY=${IDENTITY%%:*}" "DEVELOPMENT_TEAM=$TEAM" -allowProvisioningUpdates)
 elif [ "$CERT_LOCAL" -eq 1 ]; then
     echo "--cert-local: no local code-signing identity installed." >&2
     exit 1

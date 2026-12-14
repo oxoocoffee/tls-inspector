@@ -24,11 +24,15 @@ struct Navigation<Content: View>: View {
     }
 
     var body: some View {
+#if os(iOS)
         if #available(iOS 16, *) {
             NavigationStack(root: content)
         } else {
             NavigationView(content: content).navigationViewStyle(.stack)
         }
+#else
+        NavigationStack(root: content)
+#endif
     }
 }
 

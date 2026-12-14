@@ -77,15 +77,7 @@ public struct InspectionResponseView: View {
                     }
                 }
             }
-            .sheet(isPresented: .init(get: {
-                return self.exportedChainUrl != nil
-            }, set: { _ in
-                self.exportedChainUrl = nil
-            })) {
-                if let exportedChainUrl = self.exportedChainUrl {
-                    ExportSheet(activityItems: [exportedChainUrl])
-                }
-            }
+            .exportSheet(url: $exportedChainUrl)
             .modify {
                 #if os(macOS)
                 $0.listStyle(.inset)
@@ -134,7 +126,12 @@ public struct InspectionResponseView: View {
     }
 
     private func exportCertificateChain() {
-        let chainUrl = FileManager.default.temporaryDirectory.appendingPathComponent("chain.pem")
+        #if os(macOS)
+        let fileName = response.tlsConnection.domain.fileNameSafe(fallback: "certificate") + "-chain.pem"
+        #else
+        let fileName = "chain.pem"
+        #endif
+        let chainUrl = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
         do {
             var chainData = Data()
             for certificate in response.tlsConnection.certificates {

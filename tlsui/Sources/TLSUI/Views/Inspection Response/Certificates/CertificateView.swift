@@ -55,17 +55,7 @@ public struct CertificateView: View {
             }
             CertificateMetadataView(certificate: certificate)
         }
-        .sheet(isPresented: .init(get: {
-            return self.exportedCertUrl != nil
-        }, set: { _ in
-            self.exportedCertUrl = nil
-        })) {
-            if let exportedCertUrl = self.exportedCertUrl {
-                ExportSheet(activityItems: [exportedCertUrl])
-            } else {
-                Text("Huh?")
-            }
-        }
+        .exportSheet(url: $exportedCertUrl)
         .navigationTitle(certificate.description ?? Localize.unnamedcertificate())
         .toolbar {
             ToolbarItem {
@@ -111,7 +101,12 @@ public struct CertificateView: View {
     }
 
     private func exportCert() {
-        let certUrl = FileManager.default.temporaryDirectory.appendingPathComponent("certificate.pem")
+        #if os(macOS)
+        let fileName = (certificate.description ?? "").fileNameSafe(fallback: "certificate") + ".pem"
+        #else
+        let fileName = "certificate.pem"
+        #endif
+        let certUrl = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
         do {
             try self.certificate.pemString().write(toFile: certUrl.path, atomically: false, encoding: .ascii)
             self.exportedCertUrl = certUrl

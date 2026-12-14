@@ -46,7 +46,7 @@ public struct AboutView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: geometry.size.height*0.30)
                     .background(.linearGradient(.init(colors: [Color("GradientLeft", bundle: nil), Color("GradientRight", bundle: nil)]), startPoint: .bottomLeading, endPoint: .topTrailing))
-                    AboutTableViewRepresentable()
+                    AboutLinksView()
                 }
                 .ignoresSafeArea()
                 .toolbar {
@@ -63,7 +63,11 @@ public struct AboutView: View {
                     self.tapCount = 0
                 }
             })
+            #if os(iOS)
             .background(Color(uiColor: UIColor.systemGroupedBackground))
+#else
+            .background(Color(nsColor: NSColor.windowBackgroundColor))
+#endif
         }
     }
 }

@@ -50,11 +50,13 @@ public struct OptionsSectionGeneralView: View {
             } label: {
                 Label(Localize.applanguage(), systemImage: "globe")
             }
+#if os(iOS)
             NavigationLink {
                 AppIconView()
             } label: {
                 Label(Localize.appicon(), systemImage: "app.badge")
             }
+#endif
         } header: {
             Text(Localize.general())
         }

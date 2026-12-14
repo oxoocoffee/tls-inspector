@@ -14,30 +14,50 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import UIKit
+import SwiftUI
 import TLSKit
 import DNSKit
 import TLSUI
 import Localization
 
+/// Shared start-up work for both platforms.
+@MainActor private func initializeApp() {
+    TLSKit.log = LogWriter.shared
+    DNSKit.log = DNSKitLoggerBridge.shared
+
+    if UserOptions().useSystemLanguage {
+        updateCurrentLanguageToDeviceLocale()
+    } else {
+        currentLanguage = UserOptions().languageOverride
+    }
+
+    LogWriter.shared.write(.Debug, message: "[\(#fileID):\(#line)] App loaded")
+
+    NSSetUncaughtExceptionHandler { exc in
+        LogWriter.shared.write(.Error, message: "[\(#fileID):\(#line)] Uncaught exception: \(exc.name) \(exc.reason ?? "no reason") \(exc.callStackSymbols.joined(separator: "\\n"))")
+        LogWriter.shared.close()
+    }
+}
+
+#if os(iOS)
+import UIKit
+
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
-        TLSKit.log = LogWriter.shared
-        DNSKit.log = DNSKitLoggerBridge.shared
-
-        if UserOptions().useSystemLanguage {
-            updateCurrentLanguageToDeviceLocale()
-        } else {
-            currentLanguage = UserOptions().languageOverride
-        }
-
-        LogWriter.shared.write(.Debug, message: "[\(#fileID):\(#line)] App loaded")
-
-        NSSetUncaughtExceptionHandler { exc in
-            LogWriter.shared.write(.Error, message: "[\(#fileID):\(#line)] Uncaught exception: \(exc.name) \(exc.reason ?? "no reason") \(exc.callStackSymbols.joined(separator: "\\n"))")
-            LogWriter.shared.close()
-        }
-
+        initializeApp()
         return true
     }
 }
+#else
+import AppKit
+
+class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        initializeApp()
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        return true
+    }
+}
+#endif

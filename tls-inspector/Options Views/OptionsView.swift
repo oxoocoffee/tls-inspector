@@ -20,7 +20,8 @@ import Localization
 import TLSUI
 
 public struct OptionsView: View {
-    public let presented: Binding<Bool>
+    /// Set when shown modally (iOS); nil in the macOS Settings window, which has its own close button.
+    public var presented: Binding<Bool>?
     @StateObject private var userOptions = UserOptions()
 
     public var body: some View {
@@ -37,11 +38,13 @@ public struct OptionsView: View {
             }
             .navigationTitle(Localize.options())
             .toolbar {
+#if os(iOS)
                 ToolbarItem(placement: .cancellationAction) {
                     CloseButton {
-                        self.presented.wrappedValue = false
+                        presented?.wrappedValue = false
                     }
                 }
+#endif
             }
         }
     }

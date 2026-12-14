@@ -54,7 +54,12 @@ public struct SplitView<Sidebar, Content>: View where Sidebar: View, Content: Vi
         if #available(iOS 16, macOS 13, tvOS 16, watchOS 9, visionOS 1, *) {
             // Use the latest API.
             NavigationSplitView {
+                #if os(macOS)
                 sidebar
+                    .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 500)
+                #else
+                sidebar
+                #endif
             } detail: {
                 content
             }
