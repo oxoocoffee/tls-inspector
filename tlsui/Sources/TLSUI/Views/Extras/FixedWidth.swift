@@ -23,7 +23,7 @@ extension Text {
 }
 
 extension TextField {
-    public func fixedwidth(_ size: CGFloat = 16, isActive: Bool = true) -> View {
+    public func fixedwidth(_ size: CGFloat = 16, isActive: Bool = true) -> some View {
         return self.font(Font.custom("Menlo", size: size, relativeTo: .body))
     }
 }

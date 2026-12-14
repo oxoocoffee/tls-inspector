@@ -16,7 +16,6 @@
 
 import SwiftUI
 import Localization
-import TLSUI
 
 public struct ProxyNoticeView: View {
     @Environment(\.dismiss) private var dismiss

@@ -175,7 +175,7 @@ internal struct InspectionTarget: CustomStringConvertible {
 
         // Then do punycode/idna if needed
         do {
-            let name = try Punycode.toASCII(target)
+            _ = try Punycode.toASCII(target)
             let ipAddress = try Resolver.resolveAddress(fromDomain: target, addressFamily: ipVersion)
             complete(.success(InspectionTarget(ipAddress: ipAddress, port: port, serverName: target)))
         } catch {

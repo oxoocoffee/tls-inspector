@@ -139,8 +139,9 @@ internal final class NetworkFrameworkEngine: Engine {
                 rTrustStatus = .locallyTrusted
             }
 
+            let chain = (SecTrustCopyCertificateChain(trust) as? [SecCertificate]) ?? []
             for i in 0..<numberOfCertificates {
-                guard let secCert = SecTrustGetCertificateAtIndex(trust, i) else {
+                guard i < chain.count else {
                     didComplete.If(false) {
                         printError("[\(#fileID):\(#line)] Unable to get certificate from trustref at index \(i)")
                         complete(.failure(.responseError("Server returned no certificates")))
@@ -150,6 +151,7 @@ internal final class NetworkFrameworkEngine: Engine {
                     semaphore.signal()
                     return
                 }
+                let secCert = chain[i]
                 let certificate: Certificate
 
                 var source: CertificateSource?

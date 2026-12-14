@@ -82,7 +82,7 @@ private final class AppDefaults: Sendable {
 
     public static func reset() {
         for key in AppDefaultsKeys.allCases {
-            set(key, AppDefaults.defaultValues[key])
+            set(key, AppDefaults.defaultValues[key] as Any)
         }
     }
 }

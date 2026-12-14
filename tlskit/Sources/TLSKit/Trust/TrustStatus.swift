@@ -130,7 +130,7 @@ public enum TrustStatus: Int, CaseIterable, Sendable {
         }
         for certificate in certificates.suffix(from: 1) {
             if let thumbprint = try? certificate.fingerprint(.sha256) {
-                printDebug("[\(#fileID):\(#line)] \(certificate.description) \(thumbprint.hexEncodedString().uppercased())")
+                printDebug("[\(#fileID):\(#line)] \(String(describing: certificate.description)) \(thumbprint.hexEncodedString().uppercased())")
                 if knownBadIntermediates.contains(thumbprint.hexEncodedString().uppercased()) {
                     return .badAuthority
                 }

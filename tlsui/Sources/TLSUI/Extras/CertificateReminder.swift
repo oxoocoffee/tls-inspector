@@ -67,13 +67,15 @@ internal final class CertificateReminder {
             complete(saveError)
         }
 
+        // EventKit invokes the callback on an arbitrary queue; the callback itself is not Sendable.
+        nonisolated(unsafe) let callback = accessCallback
         if #available(iOS 17, *) {
             store.requestFullAccessToReminders { granted, error in
-                accessCallback(granted, error)
+                callback(granted, error)
             }
         } else {
             store.requestAccess(to: .reminder) { (granted, error) in
-                accessCallback(granted, error)
+                callback(granted, error)
             }
         }
     }

@@ -335,7 +335,7 @@ internal final class OpenSSLEngine: Engine {
         let httpRequest = try? client.requestFor(host: domain)
 
         if request.checkHTTP && httpRequest != nil {
-            httpRequest!.withUnsafeBytes {
+            _ = httpRequest!.withUnsafeBytes {
                 printDebug("[\(#fileID):\(#line)] Writing \($0.count)B to connection")
                 return BIO_write(conn, $0.baseAddress, Int32($0.count))
             }
