@@ -53,6 +53,15 @@ xcodebuild build -project tls-inspector.xcodeproj -scheme "TLS Inspector" \
 
 Xcode may print an `IDESchemeActionsInvocationRecord ... missing operatingSystemVersion` line with the generic destination; it is harmless.
 
+macOS 26 or later (native app, no signing):
+
+```bash
+xcodebuild build -project tls-inspector.xcodeproj -scheme "TLS Inspector" \
+    -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO
+```
+
+The macOS app is sandboxed (`tls-inspector/tls-inspector-macos.entitlements`: outgoing network and user-selected files). An unsigned build runs on the machine that built it. To sign it with your own identity, add `DEVELOPMENT_TEAM=<your team ID>` and, if needed, `PRODUCT_BUNDLE_IDENTIFIER=<your bundle ID>` to the command and drop `CODE_SIGNING_ALLOWED=NO`. The share extension is iOS-only.
+
 # Configuring the Project
 
 By default the project is configured to use the Development team and codesigning certificate for [Ian Spence](https://github.com/ecnepsnai).
